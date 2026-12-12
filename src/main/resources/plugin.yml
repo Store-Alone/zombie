@@ -1,0 +1,27 @@
+name: ZombieApocalypse
+version: '${version}'
+main: id.zombieapocalypse.ZombieApocalypse
+# [RISIKO API] Format versi baru Paper: "26.3". Jika server menolak, ubah ke '26.3.0' atau sesuaikan.
+api-version: '26.3'
+description: Mengubah dunia menjadi apocalypse zombie (zombie banyak, cepat, kebal matahari).
+authors: [ZombieApocalypse]
+
+commands:
+  zombieapoc:
+    description: Kontrol plugin ZombieApocalypse
+    usage: /<command> <status|level|mode|horde|speed|types|clear|reload>
+    aliases: [zapoc, zombieapocalypse]
+  zombie:
+    description: Pengaturan zombie (size, run, spawn, damage, anti, distance, rain) - sama dengan /zombieapoc
+    usage: /<command> <size|run|spawn|damage|anti|distance|rain|status|types|...>
+    aliases: [zb]
+
+permissions:
+  zombieapoc.admin:
+    description: Akses ke semua command ZombieApocalypse
+    default: op
+    children:
+      zombieapoc.status: true
+  zombieapoc.status:
+    description: Boleh melihat status wabah zombie
+    default: true

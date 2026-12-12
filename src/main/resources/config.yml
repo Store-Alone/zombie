@@ -1,0 +1,202 @@
+# ============================================================
+#  ZombieApocalypse - config.yml
+#  Semua nilai bisa diubah lalu dimuat ulang dengan /zombie reload
+#  (tanpa restart server). Sebagian besar juga bisa diubah lewat command
+#  (/zombie size, run, spawn, damage, distance, rain, anti, ...).
+#  Command yang mengubah config akan menyimpan nilainya ke file ini.
+# ============================================================
+
+# Dunia yang terpengaruh plugin (nama folder dunia, huruf besar/kecil berpengaruh).
+worlds:
+  - world
+
+# Mode level wabah: manual / auto  (bisa diganti: /zombie mode <manual|auto>)
+mode: manual
+
+# MODE MANUAL: level tetap 1-10. Setiap malam selalu dimulai di level ini.
+manual-level: 3
+
+# MODE AUTO: mulai dari start-level, naik 1 level tiap days-per-level hari
+# dalam game, sampai max-level. Hari dihitung dari waktu dunia (fullTime / 24000).
+auto:
+  start-level: 1
+  # Hari dunia saat hitungan auto dimulai. Diisi otomatis oleh command
+  # (/zombie mode auto, /zombie level) supaya level tidak "loncat".
+  start-day: 0
+  days-per-level: 4
+  max-level: 10
+
+# Level pada siang hari (agar pemain bisa bernapas):
+#   half = setengah level, dibulatkan ke atas, minimal 1
+#   full = sama dengan malam
+#   none = siang hari tanpa efek level (tidak ada zombie tambahan, mob hostile lain
+#          tidak dibatalkan, cap tidak diskalakan)
+day-level-mode: half
+
+# Jumlah zombie per kejadian spawn natural (termasuk zombie aslinya):
+#   total = base + per-level * level      -> level 1 = 2, level 5 = 6, level 10 = 11
+# Saat Blood Moon total ini dikali blood-moon.multiplier.
+# max-per-event = batas pengaman jumlah zombie per satu kejadian.
+spawn-multiplier:
+  base: 1
+  per-level: 1
+  max-per-event: 40
+
+# Peluang (%) membatalkan spawn natural mob hostile selain zombie/boss.
+# Titik antar level diinterpolasi linear. Saat Blood Moon selalu 100%.
+cancel-other-hostiles:
+  1: 50
+  3: 70
+  5: 85
+  10: 100
+
+# Alasan spawn yang ikut diberi tipe zombie plugin (nama SpawnReason Bukkit).
+# Zombie tambahan hanya muncul untuk NATURAL. Spawner/spawn egg/command TIDAK
+# ditambahkan di sini supaya admin tetap bisa spawn zombie biasa.
+type-spawn-reasons:
+  - NATURAL
+  - REINFORCEMENTS
+  - VILLAGE_INVASION
+
+# Tipe zombie. Setiap zombie diundi SEKALI saat spawn, tipenya disimpan permanen.
+# chance = peluang (%). Total harus 100; jika tidak, otomatis dinormalisasi
+#          (command /zombie spawn <tipe> <persen> mengatur ini otomatis).
+# speed = pengali kecepatan (kecepatan dasar zombie sekitar 0.23)  -> /zombie run
+# damage = damage serangan                                         -> /zombie damage
+# knockback = knockback resistance (0.0 - 1.0).
+# scale = ukuran tubuh (1.0 = normal)                              -> /zombie size
+# sun-immune = true -> tidak terbakar matahari.
+types:
+  normal:
+    name: Normal
+    chance: 5
+    speed: 1.0
+    health: 20
+    damage: 3
+    knockback: 0.0
+    scale: 1.0
+    sun-immune: false
+  berlari:
+    name: Berlari
+    chance: 40
+    speed: 1.4
+    health: 20
+    damage: 3
+    knockback: 0.0
+    scale: 1.0
+    sun-immune: true
+  runner:
+    name: Runner
+    chance: 40
+    speed: 1.8
+    health: 16
+    damage: 2
+    knockback: 0.0
+    scale: 0.9
+    sun-immune: true
+  tank:
+    name: Tank
+    chance: 15
+    speed: 0.9
+    health: 80
+    damage: 6
+    knockback: 0.8
+    scale: 1.3
+    sun-immune: true
+
+# Jarak pandang zombie mengejar pemain (blok), berlaku untuk semua tipe.
+# Berubah otomatis mengikuti siang / malam.
+follow-range:
+  day: 15
+  night: 40
+
+# Perhitungan kecepatan akhir (saat spawn), berurutan:
+#  1. kecepatan tipe x global-multiplier (diubah lewat /zombie speed)
+#  2. variasi acak +-randomize-percent% (jika randomize: true)
+#  3. + per-level-bonus tiap level di atas 1 (0.05 -> level 3 = +0.10, level 10 = +0.45)
+#  4. + night-bonus saat malam; saat Blood Moon diganti blood-moon-bonus (tidak ditumpuk)
+#  5. dibatasi max-multiplier
+# Semua bonus ditambahkan ke PENGALI (mis. 1.4x + 0.2 = 1.6x).
+speed:
+  global-multiplier: 1.0
+  randomize: true
+  randomize-percent: 10
+  night-bonus: 0.2
+  blood-moon-bonus: 0.4
+  per-level-bonus: 0.05
+  max-multiplier: 2.2
+
+# Jarak (blok) zombie tambahan muncul dari pemain terdekat.
+# Diatur juga lewat: /zombie distance <min> <max>  (mengubah ini DAN jarak Blood Moon)
+spawn-distance:
+  min: 40
+  max: 50
+
+# Syarat cahaya spawn: zombie HANYA muncul di tempat gelap.
+#  max-block-light = cahaya blok (obor, lampu, lava) tertinggi yang masih boleh. 0 = harus gelap total.
+#  max-sky-light   = cahaya langit efektif tertinggi. Siang hari di tempat terbuka (15) selalu ditolak;
+#                    malam hari di tempat terbuka dihitung 4 (boleh).
+#  check-event-spawns = true -> spawn natural / bala bantuan / invasi desa di tempat terang juga dibatalkan.
+spawn-light:
+  max-block-light: 0
+  max-sky-light: 7
+  check-event-spawns: true
+
+# Siang hari (pagi - sore): zombie bersembunyi dari matahari (mencari tempat teduh).
+# Jika ada pemain dalam attack-range blok, zombie dipaksa menyerang pemain itu.
+# Tidak bersembunyi saat hujan (tidak ada matahari).
+sun-shelter:
+  enabled: true
+  attack-range: 15
+  search-radius: 16
+  max-searches-per-second: 40
+
+# Hujan. Diatur lewat: /zombie rain <on|off>
+#  move-in-rain: false -> zombie yang TERKENA HUJAN (langit terbuka; bukan air) tidak bisa bergerak
+#                         sama sekali, walau pemain 1 blok. Zombie yang tidak terkena hujan bergerak normal.
+#  move-in-rain: true  -> zombie tetap bergerak walau hujan.
+zombie-rain:
+  move-in-rain: false
+
+# Pemain anti-zombie (UUID). Diatur lewat: /zombie anti <on|off> <pemain>
+anti-zombie:
+  players: []
+
+# Blood Moon (Horde Night): mulai saat malam tiba, berakhir saat fajar.
+blood-moon:
+  enabled: true
+  every-n-nights: 5
+  # pengali jumlah spawn saat Blood Moon
+  multiplier: 3
+  # jarak zombie tambahan saat Blood Moon (diubah juga oleh /zombie distance)
+  spawn-distance:
+    min: 40
+    max: 50
+  # tampilkan title + suara + pesan ke pemain di dunia terkait
+  announce: true
+  # suara di awal Blood Moon (ID suara vanilla; ID salah akan diabaikan)
+  start-sounds:
+    - "minecraft:block.bell.use"
+    - "minecraft:event.raid.horn"
+
+# Batas performa. SARAN: server baru / spek terbatas, mulai dari per-player: 30.
+caps:
+  # maksimum zombie plugin dalam radius (blok) dari satu pemain.
+  # Radius harus lebih besar dari jarak spawn maksimum (50), jadi dipakai 64.
+  per-player: 60
+  radius: 64
+  # maksimum zombie plugin per dunia
+  global: 400
+  # batas zombie tambahan yang di-spawn per detik (antrean diproses lewat scheduler)
+  spawns-per-second: 10
+  # zombie plugin yang lebih jauh dari SEMUA pemain dari jarak ini akan dihapus
+  despawn-distance: 128
+  # true  -> cap per-player & global diskalakan level (level 10 = 100%, level 3 = 30%, dst).
+  #          Saat level turun (mis. fajar), zombie berlebih dihapus BERTAHAP.
+  # false -> cap tetap di semua level, tidak ada penghapusan karena level turun.
+  scale-with-level: true
+  # maksimum zombie yang dihapus per detik karena kelebihan cap
+  trim-per-second: 5
+
+# Tampilkan nama tipe di atas kepala zombie (true/false)
+show-name-tags: false
